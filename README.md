@@ -39,6 +39,11 @@ sub - Loads a new radial menu of the specified lua</br>
 
 ## config.json file
 There is a config.json file:</br>
+```json
+{
+    "invert_ry": false
+}
+```
 invert_ry: true|false  - inverts the y-axis
 
 # Controls and use
