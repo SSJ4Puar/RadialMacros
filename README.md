@@ -1,6 +1,5 @@
 # RadialMarcos
-This project aims to allow you to customize your own
-Radial Menu system. 
+This project aims to allow you to customize your own Radial Menu system. 
 
 It uses the XInput controller setup from the FFXI Controller
 config. You'll want to use that configuration with this addon.
@@ -18,43 +17,43 @@ indicator.
 
 # configuration files
 ## slots.lua files
-When you first load the addon it will load the default slots.lua file.
-It will attempt to load files in the following order:
-1. <character name>_<mainjob>_slots.lua
-2. <mainjob>_slots.lua
-3. <mainjob>.lua
-4. slots.lua
+When you first load the addon it will load the default slots.lua file.</br>
+It will attempt to load files in the following order:</br>
+1. characterName_mainjob_slots.lua - Galkasbelonginthemines_WAR_slots.lua
+2. mainjob_slots.lua - WAR_slots.lua
+3. mainjob.lua - WAR.lua
+4. slots.lua (catch all default)
 
-It will load the 1st one it finds.
-The slots lua supports text and icons from the game
-return {
-  { text="Cure", cmd="/ma 'Cure' <t>" },
-  { icon=4096 , sub="fire.lua" },
-}
-text - Displays text in game for that option cannot be used with icon
-icon - Displays the visual for the item of that number (4096 = firecrystal)
-cmd - Executes the command specified when that option is selected
-sub - Loads a new radial menu of the specified lua
+It will load the 1st one it finds.</br>
+The slots lua supports text and icons from the game</br>
+return {</br>
+  { text="Cure", cmd="/ma 'Cure' <t>" },</br>
+  { icon=4096 , sub="fire.lua" },</br>
+}</br>
+text - Displays text in game for that option cannot be used with icon</br>
+icon - Displays the visual for the item of that number (4096 = firecrystal)</br>
+cmd - Executes the command specified when that option is selected</br>
+sub - Loads a new radial menu of the specified lua</br>
 
 ## config.json file
-There is a config.json file:
+There is a config.json file:</br>
 invert_ry: true|false  - inverts the y-axis
 
 # Controls and use
-left bumper (l1 for playstation) will open the menu when you move the right analog stick
+left bumper (l1 for playstation) will open the menu when you move the right analog stick</br>
 right bumper (r1 for playstation) will bring you back to the top radial menu
 
-To execute a radial menu option hold down left bumper
-Drag the right analog stick in a direction 
-  This will cause the radial menu to show up
-When you select what you want let go of the left bumper
-The command should execute
+To execute a radial menu option hold down left bumper</br>
+Drag the right analog stick in a direction</br>
+  This will cause the radial menu to show up </br>
+When you select what you want let go of the left bumper</br>
+The command should execute</br>
 If you goto a new sub menu then you have to press left bumper and move again for it to change
 
 # Dependencies
-## This project was built using the NUI plugin by jintawk
-## you will need to build the nui DLL file 
-Requires MinGW-w64 i686. From the addon root:
-    sh plugin/build.sh
-Output: libs/_RadialMacros.dll
+This project was built using the NUI plugin by jintawk</br>
+you will need to build the nui DLL file</br>
+Requires MinGW-w64 i686. From the addon root:</br>
+    sh plugin/build.sh</br>
+Output: libs/_RadialMacros.dll</br>
 To update nui: clone https://github.com/jintawk/nui and copy src/* over plugin/nui/
