@@ -30,10 +30,15 @@ The slots lua supports text and icons from the game</br>
 return {
   { text="Cure", cmd="/ma 'Cure' <t>" },
   { icon=4096 , sub="fire.lua" },
+  { img="stone.png", cmd="/ma 'Stone II' <t>" },
 }
 ```
+Display Options (mutually exclusive):</br>
 text - Displays text in game for that option cannot be used with icon</br>
 icon - Displays the visual for the item of that number (4096 = firecrystal)</br>
+img - Displays a png or jpeg </br>
+
+Action Options (mutually exclusive):<br/>
 cmd - Executes the command specified when that option is selected</br>
 sub - Loads a new radial menu of the specified lua</br>
 
@@ -47,11 +52,10 @@ There is a config.json file:</br>
 invert_ry: true|false  - inverts the y-axis
 
 # Controls and use
-left bumper (l1 for playstation) will open the menu when you move the right analog stick</br>
-right bumper (r1 for playstation) will bring you back to the top radial menu
+left bumper (l1 for playstation) will open the menu</br>
+right bumper (r1 for playstation) will bring you back to the previous radial menu
 
 To execute a radial menu option hold down left bumper</br>
-Drag the right analog stick in a direction</br>
   This will cause the radial menu to show up </br>
 When you select what you want let go of the left bumper</br>
 The command should execute</br>

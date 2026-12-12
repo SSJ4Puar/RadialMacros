@@ -25,10 +25,6 @@ local ok, msg, retry_ms = radial.start()
 
 -- initialize the controller stuff
 radial.pad_start()
-local st = radial.pad_status()
-if st then
-    for k, v in pairs(st) do print('pad_status: ' .. k .. ' = ' .. tostring(v)) end
-end   
 
 if not ok then
     if retry_ms then return end
@@ -46,6 +42,14 @@ local wheel_stack = {}
 local function load_wheel(path)
     local p = windower.addon_path .. path
     local slots = dofile(p)
+    for _, s in ipairs(slots) do
+        if s.img then
+            local handle = radial.tex_load(windower.addon_path .. s.img, 64, 64)
+            s.tex = handle
+            s.tex_w = s.tex_w or 64  -- you can override per-slot if needed
+            s.tex_h = s.tex_h or 64
+        end
+    end
     return { slots = slots, n = #slots, path = path }
 end
 
@@ -93,7 +97,6 @@ windower.register_event('job change', function()
     wheel_stack = { load_top_wheel() }
     state.active = 0
     radial.layer(1)
-    print('RadialMacros: job changed, reloaded top wheel')
 end)   
 local function current() return wheel_stack[#wheel_stack] end
 
@@ -112,6 +115,12 @@ local function draw(active)
         if cur.slots[i].item then
             table.insert(lines, string.format('I\t%d\t%d\t%d\t%d\tFFFFFFFF',
                 x, y, size, cur.slots[i].item))
+        elseif cur.slots[i].tex then
+            local dx0, dy0 = x, y
+            local dx1, dy1 = x + size, y + size
+            local s = cur.slots[i]
+            table.insert(lines, string.format('Q\t%d\t%d\t%d\t%d\t%d\t0\t0\t%d\t%d\tFFFFFFFF\t1',
+                s.tex, dx0, dy0, dx1, dy1, s.tex_w, s.tex_h))
         elseif cur.slots[i].text then
             local color = (i == active) and 'FFFF00FF' or 'FFFFFFFF'
             local push = (i == active) and 8 or 0
@@ -126,6 +135,20 @@ local function draw(active)
     else
         radial.layer(1)
     end
+end   
+
+local function draw_cursor(dx, dy)
+    local mag = math.sqrt(dx * dx + dy * dy)
+    if mag < 0.1 then
+        radial.layer(2)  -- hide cursor when stick is centered
+        return
+    end
+    local angle = math.atan2(dy, dx)
+    local dot_r = 5  -- half-size of the square
+    local px = math.floor(cx + radius * math.cos(angle))
+    local py = math.floor(cy + radius * math.sin(angle))
+    radial.layer(2, 1, string.format('R\t%d\t%d\t%d\t%d\tFF00FFFF',
+        px - dot_r, py - dot_r, px + dot_r, py + dot_r))
 end   
 
 -- loop for handling everything
@@ -144,11 +167,19 @@ while true do
     if is_lb or is_rb then
         --gather the pad state
         radial.pad_capture(true)
+        if is_lb then
+            if not state.lb_held then
+                state.lb_held = true
+                draw(0)
+            end
+        end
         -- get ready for some basic trig to figure out where the analog stick
         -- is pointing
         local dx, dy = rx / 32767, ry / 32767
         -- invert the y axis if that config option is enabled
         if config.invert_ry then dy = -dy end
+
+        draw_cursor(dx, dy)
         -- so some math about arc lenghts apparently that is beyond me
         local mag = math.sqrt(dx * dx + dy * dy)
         -- if we are past the deadzone value
@@ -156,7 +187,9 @@ while true do
             -- figure out where we are pointing
             local angle = math.atan2(dy, dx) + math.pi / 2
             if angle < 0 then angle = angle + 2 * math.pi end
-            local new_active = math.floor(angle / (2 * math.pi) * current().n) + 1   
+            -- local new_active = math.floor(angle / (2 * math.pi) * current().n) + 1   
+            local n = current().n
+            local new_active = math.floor((angle + math.pi / n) / (2 * math.pi) * n) % n + 1
             -- set our active sector to be where we are pointing to
             if new_active ~= state.active then
                 state.active = new_active
@@ -165,33 +198,44 @@ while true do
             end
         end
     else
-        -- if we arent pressing down left or right bumper
-        -- any sector is selected (the active sector is not 0)
-        if state.active ~= 0 then
-            -- load that slots data
-            local slot = current().slots[state.active]
-            -- if that slots data is a sub slot then load our new wheel
-            if slot.sub then
-                table.insert(wheel_stack, load_wheel(slot.sub))
-                state.active = 0
-            else
-              -- if its not a sub slot then execute the command
-              -- make the radial menu disappear
-              -- also set the selected sector back to 0
-              windower.send_command('input ' .. slot.cmd)
-              radial.pad_capture(false)
-              state.active = 0
-              radial.layer(1)
+        if state.lb_held then
+            state.lb_held = false
+            radial.pad_capture(false)
+            -- if we arent pressing down left or right bumper
+            -- any sector is selected (the active sector is not 0)
+            if state.active ~= 0 then
+                -- load that slots data
+                local slot = current().slots[state.active]
+                -- if that slots data is a sub slot then load our new wheel
+                if slot.sub then
+                    table.insert(wheel_stack, load_wheel(slot.sub))
+                elseif slot.wcmd then
+                    windower.send_command(slot.wcmd)
+                else
+                  -- if its not a sub slot then execute the command
+                  -- make the radial menu disappear
+                  -- also set the selected sector back to 0
+                  windower.send_command('input ' .. slot.cmd)
+                end
             end
+            state.active = 0
+            radial.layer(1)
+            radial.layer(2)
         end
     end
 
-    -- if you press right bumper then go back to the previous wheel
-    if is_rb and #wheel_stack > 1 then
-        table.remove(wheel_stack)
-        state.active = 0
-        radial.layer(1)
-    end    
+    if is_rb and not state.rb_held then
+        state.rb_held = true
+        if #wheel_stack > 1 then
+            table.remove(wheel_stack)
+            state.active = 0
+            radial.layer(1)
+        end
+    end
 
+    -- Reset rb_held when released (so you can tap again)
+    if not is_rb then
+        state.rb_held = false
+    end
     coroutine.sleep(0.016)
 end   
