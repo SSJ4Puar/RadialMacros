@@ -26,10 +26,12 @@ It will attempt to load files in the following order:</br>
 
 It will load the 1st one it finds.</br>
 The slots lua supports text and icons from the game</br>
-return {</br>
-  { text="Cure", cmd="/ma 'Cure' <t>" },</br>
-  { icon=4096 , sub="fire.lua" },</br>
-}</br>
+```lua
+return {
+  { text="Cure", cmd="/ma 'Cure' <t>" },
+  { icon=4096 , sub="fire.lua" },
+}
+```
 text - Displays text in game for that option cannot be used with icon</br>
 icon - Displays the visual for the item of that number (4096 = firecrystal)</br>
 cmd - Executes the command specified when that option is selected</br>
