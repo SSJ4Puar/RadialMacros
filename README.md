@@ -1,3 +1,8 @@
+Assisted by whatever AI is default with brave browser search
+Use this at your own risk. I tested it and it works for me.
+If you want to make improvements fork it and have at it.
+- SSJ4Puar
+
 # RadialMarcos
 This project aims to allow you to customize your own Radial Menu system. 
 
